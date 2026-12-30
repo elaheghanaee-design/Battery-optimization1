@@ -1,6 +1,5 @@
-"""
+
 Day-ahead BESS scheduling model for Germany
-Python / Pyomo / HiGHS
 
 Main features
 -------------
@@ -11,11 +10,6 @@ Main features
 - Scenario 1: no restriction
 - Scenario 2: no discharging between 12:00 and 16:00
 - Extra test: the battery plans with 10 % price noise
-- Excel export and figures
-
-This is a simplified version of my earlier wind + battery model. I removed the
-wind farm, aFRR, mFRR and the battery aging, because this task is only about a
-standalone battery in the day-ahead market.
 
 Install:
     pip install numpy pandas pyomo highspy openpyxl matplotlib
