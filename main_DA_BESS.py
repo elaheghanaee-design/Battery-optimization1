@@ -322,6 +322,10 @@ def check_result(result, discharge_ban):
     assert soc.min() >= SOC_MIN - tol
     assert soc.max() <= SOC_MAX + tol
 
+    # power must stay between 0 and the rated power
+    assert charge.min() >= -tol and charge.max() <= PBESS + tol
+    assert discharge.min() >= -tol and discharge.max() <= PBESS + tol
+
     # no charging and discharging at the same time
     assert (charge * discharge).max() < tol
 
@@ -358,7 +362,7 @@ def summarize(result):
         "Revenue (EUR/MW)": revenue / PBESS,
         "Energy sold (MWh)": energy_sold,
         "Energy bought (MWh)": energy_bought,
-        "Equivalent full cycles": energy_sold / ETA_DIS / USABLE_CAPACITY,
+        "Equivalent full cycles": (energy_bought * ETA_CH + energy_sold / ETA_DIS) / (2 * USABLE_CAPACITY),
         "Average selling price (EUR/MWh)": sales / energy_sold,
         "Average buying price (EUR/MWh)": charging_cost / energy_bought,
     }
