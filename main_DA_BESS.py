@@ -1,4 +1,4 @@
-
+"""
 Day-ahead BESS scheduling model for Germany
 
 Main features
