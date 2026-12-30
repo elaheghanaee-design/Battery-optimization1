@@ -193,15 +193,18 @@ def solve_daily_model(price, soc_initial, discharge_ban):
 
     if USE_CYCLE_LIMIT:
         model.cycle_limit = pyo.ConstraintList()
-        max_energy = MAX_CYCLES_PER_DAY * RATED_CAPACITY    # 30 MWh
+
+        # one full cycle = throughput of 2 x capacity (one charge + one discharge)
+        max_throughput = MAX_CYCLES_PER_DAY * 2 * RATED_CAPACITY    # 60 MWh
 
         for day in sorted(set(date)):
-            energy_out = 0
+            throughput = 0
             for t in model.T:
                 if date[t] == day:
-                    energy_out += model.ed_discharged[t] * DT / ETA_DIS
+                    throughput += model.ed_charged[t] * DT * ETA_CH
+                    throughput += model.ed_discharged[t] * DT / ETA_DIS
 
-            model.cycle_limit.add(energy_out <= max_energy)
+            model.cycle_limit.add(throughput <= max_throughput)
 
     # =====================================================
     # SCENARIO 2: NO DISCHARGING BETWEEN 12:00 AND 16:00
@@ -329,8 +332,8 @@ def check_result(result, discharge_ban):
 
     # cycle limit per day
     if USE_CYCLE_LIMIT:
-        daily_energy_out = energy_out.groupby(result.index.date).sum()
-        daily_cycles = daily_energy_out / RATED_CAPACITY
+        daily_throughput = (energy_in + energy_out).groupby(result.index.date).sum()
+        daily_cycles = daily_throughput / (2 * RATED_CAPACITY)
         assert daily_cycles.max() <= MAX_CYCLES_PER_DAY + tol
 
     # Scenario 2: no discharging between 12:00 and 16:00
@@ -373,7 +376,8 @@ def daily_results(result):
         "charging_cost_EUR": result["charging_cost_EUR"].groupby(day).sum(),
         "revenue_EUR": result["revenue_EUR"].groupby(day).sum(),
     })
-    daily["cycles"] = daily["discharged_MWh"] / ETA_DIS / RATED_CAPACITY
+    throughput = daily["charged_MWh"] * ETA_CH + daily["discharged_MWh"] / ETA_DIS
+    daily["cycles"] = throughput / (2 * RATED_CAPACITY)
 
     daily.index = pd.to_datetime(daily.index)
 
