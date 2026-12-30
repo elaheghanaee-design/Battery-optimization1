@@ -12,12 +12,12 @@ I optimize a 10 MW / 20 MWh battery on German day-ahead prices for one full year
 
 | | Scenario 1 | Scenario 2 | Change |
 |---|---:|---:|---:|
-| Revenue (EUR) | 890,520 | 886,291 | -0.47 % |
-| Revenue (EUR/MW) | 89,052 | 88,629 | -0.47 % |
-| Full cycles per year | 533 | 526 | -1.2 % |
+| Revenue (EUR) | 852,299 | 849,274 | -0.35 % |
+| Revenue (EUR/MW) | 85,230 | 84,927 | -0.35 % |
+| Full cycles per year | 543 | 541 | -0.5 % |
 
 The loss is small because prices are low at midday, so the battery mostly charges at this time.
-The same 4-hour restriction from 18:00 to 22:00 would cost about 19 %.
+The same 4-hour restriction from 18:00 to 22:00 would cost about 18 %.
 
 ![Three days in January](figures/days_winter.png)
 
@@ -42,9 +42,9 @@ The same 4-hour restriction from 18:00 to 22:00 would cost about 19 %.
 ## Assumptions
 
 - 88 % round-trip efficiency, SoC between 10 % and 90 %, maximum 1.5 cycles per day
-- One full cycle is a throughput of two times the capacity (one charge and one discharge)
+- One full cycle means charging and discharging the usable capacity (16 MWh) once
 - Prices are known in advance, so the revenue is an upper limit. With 10 % price noise the revenue is
-  about 10 % lower and the restriction on those hours costs about 0.3 %
+  about 8 % lower and the restriction on those hours costs about 0.2 %
 - The battery does not change the market price
 - No fees, taxes, investment cost or aging cost
 

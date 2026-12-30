@@ -59,6 +59,7 @@ ETA_DIS = ETA_ROUND_TRIP ** 0.5
 SOC_MIN = 0.10 * RATED_CAPACITY    # 2 MWh
 SOC_MAX = 0.90 * RATED_CAPACITY    # 18 MWh
 INITIAL_SOC = SOC_MIN              # only at the start of the year
+USABLE_CAPACITY = SOC_MAX - SOC_MIN    # 16 MWh
 
 # There is no aging cost in the model, so I limit the cycles instead
 MAX_CYCLES_PER_DAY = 1.5
@@ -194,8 +195,8 @@ def solve_daily_model(price, soc_initial, discharge_ban):
     if USE_CYCLE_LIMIT:
         model.cycle_limit = pyo.ConstraintList()
 
-        # one full cycle = throughput of 2 x capacity (one charge + one discharge)
-        max_throughput = MAX_CYCLES_PER_DAY * 2 * RATED_CAPACITY    # 60 MWh
+        # one full cycle = charge and discharge the usable capacity once
+        max_throughput = MAX_CYCLES_PER_DAY * 2 * USABLE_CAPACITY    # 48 MWh
 
         for day in sorted(set(date)):
             throughput = 0
@@ -333,7 +334,7 @@ def check_result(result, discharge_ban):
     # cycle limit per day
     if USE_CYCLE_LIMIT:
         daily_throughput = (energy_in + energy_out).groupby(result.index.date).sum()
-        daily_cycles = daily_throughput / (2 * RATED_CAPACITY)
+        daily_cycles = daily_throughput / (2 * USABLE_CAPACITY)
         assert daily_cycles.max() <= MAX_CYCLES_PER_DAY + tol
 
     # Scenario 2: no discharging between 12:00 and 16:00
@@ -357,7 +358,7 @@ def summarize(result):
         "Revenue (EUR/MW)": revenue / PBESS,
         "Energy sold (MWh)": energy_sold,
         "Energy bought (MWh)": energy_bought,
-        "Equivalent full cycles": energy_sold / ETA_DIS / RATED_CAPACITY,
+        "Equivalent full cycles": energy_sold / ETA_DIS / USABLE_CAPACITY,
         "Average selling price (EUR/MWh)": sales / energy_sold,
         "Average buying price (EUR/MWh)": charging_cost / energy_bought,
     }
@@ -377,7 +378,7 @@ def daily_results(result):
         "revenue_EUR": result["revenue_EUR"].groupby(day).sum(),
     })
     throughput = daily["charged_MWh"] * ETA_CH + daily["discharged_MWh"] / ETA_DIS
-    daily["cycles"] = throughput / (2 * RATED_CAPACITY)
+    daily["cycles"] = throughput / (2 * USABLE_CAPACITY)
 
     daily.index = pd.to_datetime(daily.index)
 
