@@ -39,27 +39,15 @@ The same 4-hour restriction from 18:00 to 22:00 would cost about 19 %.
   (opportunity cost)
 - A binary variable avoids charging and discharging at the same time. This is important with negative prices
 
-The model is a simplified version of my earlier wind + battery model. I removed the wind farm, the reserve
-markets and the battery aging, because this task is only about a standalone battery in the day-ahead market.
-
 ## Assumptions
 
 - 88 % round-trip efficiency, SoC between 10 % and 90 %, maximum 1.5 cycles per day
 - Prices are known in advance, so the revenue is an upper limit. With 10 % price noise the revenue is
-  about 10 % lower and the restriction costs about 0.3 %
+  about 10 % lower and the restriction on those hours costs about 0.3 %
 - The battery does not change the market price
 - No fees, taxes, investment cost or aging cost
 
-## How to run
-
-```
-pip install -r requirements.txt
-python main_DA_BESS.py
-```
-
-This takes about 2 minutes and creates the Excel file and the figures. The notebook takes about 10 minutes,
-because it solves the full year many times.
 
 ## Data
 
-Bundesnetzagentur | SMARD.de, CC BY 4.0, downloaded on 28 December 2026
+Bundesnetzagentur | SMARD.de.
